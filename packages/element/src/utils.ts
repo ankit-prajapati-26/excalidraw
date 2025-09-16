@@ -21,12 +21,13 @@ import type { Curve, LineSegment, LocalPoint } from "@excalidraw/math";
 
 import type { NormalizedZoomValue, Zoom } from "@excalidraw/excalidraw/types";
 
-import { getDiamondPoints } from "./bounds";
+import { getDiamondPoints, getTrianglePoints } from "./bounds";
 
 import { generateLinearCollisionShape } from "./shape";
 
 import type {
   ExcalidrawDiamondElement,
+  ExcalidrawTriangleElement,
   ExcalidrawElement,
   ExcalidrawFreeDrawElement,
   ExcalidrawLinearElement,
@@ -430,6 +431,96 @@ export function deconstructDiamondElement(
     ),
     lineSegment<GlobalPoint>(
       corners[3][corners[3].length - 1][3],
+      corners[0][0][0],
+    ),
+  ];
+
+  const shape = [sides, corners.flat()] as ElementShape;
+
+  setElementShapesCacheEntry(element, shape, offset);
+
+  return shape;
+}
+
+export function deconstructTriangleElement(
+  element: ExcalidrawTriangleElement,
+  offset: number = 0,
+): [LineSegment<GlobalPoint>[], Curve<GlobalPoint>[]] {
+  const cachedShape = getElementShapesCacheEntry(element, offset);
+
+  if (cachedShape) {
+    return cachedShape;
+  }
+
+  const [topX, topY, bottomRightX, bottomRightY, bottomLeftX, bottomLeftY] =
+    getTrianglePoints(element);
+
+  // Calculate corner radius for rounded triangles
+  const sideLength = Math.min(element.width, element.height);
+  const cornerRadius = element.roundness
+    ? getCornerRadius(sideLength, element)
+    : sideLength * 0.01;
+
+  const [top, bottomRight, bottomLeft]: GlobalPoint[] = [
+    pointFrom(element.x + topX, element.y + topY),
+    pointFrom(element.x + bottomRightX, element.y + bottomRightY),
+    pointFrom(element.x + bottomLeftX, element.y + bottomLeftY),
+  ];
+
+  const baseCorners = [
+    curve(
+      pointFrom<GlobalPoint>(top[0] - cornerRadius, top[1] + cornerRadius),
+      top,
+      top,
+      pointFrom<GlobalPoint>(top[0] + cornerRadius, top[1] + cornerRadius),
+    ), // TOP
+    curve(
+      pointFrom<GlobalPoint>(
+        bottomRight[0] - cornerRadius,
+        bottomRight[1] - cornerRadius,
+      ),
+      bottomRight,
+      bottomRight,
+      pointFrom<GlobalPoint>(
+        bottomRight[0] - cornerRadius,
+        bottomRight[1] + cornerRadius,
+      ),
+    ), // BOTTOM_RIGHT
+    curve(
+      pointFrom<GlobalPoint>(
+        bottomLeft[0] + cornerRadius,
+        bottomLeft[1] - cornerRadius,
+      ),
+      bottomLeft,
+      bottomLeft,
+      pointFrom<GlobalPoint>(
+        bottomLeft[0] + cornerRadius,
+        bottomLeft[1] + cornerRadius,
+      ),
+    ), // BOTTOM_LEFT
+  ];
+
+  const corners =
+    offset > 0
+      ? baseCorners.map(
+          (corner) =>
+            curveCatmullRomCubicApproxPoints(
+              curveOffsetPoints(corner, offset),
+            )!,
+        )
+      : [[baseCorners[0]], [baseCorners[1]], [baseCorners[2]]];
+
+  const sides = [
+    lineSegment<GlobalPoint>(
+      corners[0][corners[0].length - 1][3],
+      corners[1][0][0],
+    ),
+    lineSegment<GlobalPoint>(
+      corners[1][corners[1].length - 1][3],
+      corners[2][0][0],
+    ),
+    lineSegment<GlobalPoint>(
+      corners[2][corners[2].length - 1][3],
       corners[0][0][0],
     ),
   ];

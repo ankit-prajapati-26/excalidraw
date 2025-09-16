@@ -707,6 +707,35 @@ const generateElementShape = (
       }
       return shape;
     }
+    case "triangle": {
+      let shape: ElementShapes[typeof element.type];
+
+      // Use the same pattern as diamond but with 3 points
+      const topX = Math.floor(element.width / 2) + 1;
+      const topY = 0;
+      const bottomRightX = element.width;
+      const bottomRightY = element.height;
+      const bottomLeftX = 0;
+      const bottomLeftY = element.height;
+
+      if (element.roundness) {
+        // For rounded triangles - simplified for now
+        const radius = Math.min(element.width, element.height) * 0.1;
+        const path = `M ${topX} ${topY + radius} L ${bottomRightX - radius} ${bottomRightY - radius} Q ${bottomRightX} ${bottomRightY}, ${bottomRightX - radius} ${bottomRightY} L ${bottomLeftX + radius} ${bottomLeftY} Q ${bottomLeftX} ${bottomLeftY}, ${bottomLeftX + radius} ${bottomLeftY - radius} L ${topX - radius} ${topY + radius} Q ${topX} ${topY}, ${topX + radius} ${topY + radius}`;
+        
+        shape = generator.path(path, generateRoughOptions(element, true));
+      } else {
+        shape = generator.polygon(
+          [
+            [topX, topY],
+            [bottomRightX, bottomRightY],
+            [bottomLeftX, bottomLeftY],
+          ],
+          generateRoughOptions(element),
+        );
+      }
+      return shape;
+    }
     case "ellipse": {
       const shape: ElementShapes[typeof element.type] = generator.ellipse(
         element.width / 2,
@@ -915,6 +944,7 @@ export const getElementShape = <Point extends GlobalPoint | LocalPoint>(
   switch (element.type) {
     case "rectangle":
     case "diamond":
+    case "triangle":
     case "frame":
     case "magicframe":
     case "embeddable":

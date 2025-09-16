@@ -254,11 +254,20 @@ export const intersectElementWithLineSegment = (
         line,
         offset,
       );
+    case "triangle":
+      return intersectRectanguloidWithLineSegment(
+        element,
+        elementsMap,
+        line,
+        offset,
+        onlyFirst,
+      );
     case "line":
     case "freedraw":
     case "arrow":
       return intersectLinearOrFreeDrawWithLineSegment(element, line, onlyFirst);
   }
+  return [];
 };
 
 const curveIntersections = (

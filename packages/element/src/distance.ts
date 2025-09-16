@@ -45,11 +45,14 @@ export const distanceToElement = (
       return distanceToDiamondElement(element, elementsMap, p);
     case "ellipse":
       return distanceToEllipseElement(element, elementsMap, p);
+    case "triangle":
+      return distanceToRectanguloidElement(element, elementsMap, p);
     case "line":
     case "arrow":
     case "freedraw":
       return distanceToLinearOrFreeDraElement(element, p);
   }
+  return Infinity;
 };
 
 /**

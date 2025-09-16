@@ -28,6 +28,7 @@ import type {
   ExcalidrawArrowElement,
   ExcalidrawElbowArrowElement,
   ExcalidrawLineElement,
+  ExcalidrawTriangleElement,
   PointBinding,
   FixedPointBinding,
   ExcalidrawFlowchartNodeElement,
@@ -138,6 +139,12 @@ export const isSimpleArrow = (
   return isArrowElement(element) && !element.elbowed;
 };
 
+export const isTriangleElement = (
+  element?: ExcalidrawElement | null,
+): element is ExcalidrawTriangleElement => {
+  return element != null && element.type === "triangle";
+};
+
 export const isSharpArrow = (
   element?: ExcalidrawElement,
 ): element is ExcalidrawArrowElement => {
@@ -203,6 +210,7 @@ export const isRectanguloidElement = (
     element != null &&
     (element.type === "rectangle" ||
       element.type === "diamond" ||
+      element.type === "triangle" ||
       element.type === "image" ||
       element.type === "iframe" ||
       element.type === "embeddable" ||
@@ -254,6 +262,7 @@ export const isExcalidrawElement = (
   switch (type) {
     case "text":
     case "diamond":
+    case "triangle":
     case "rectangle":
     case "iframe":
     case "embeddable":
@@ -280,7 +289,8 @@ export const isFlowchartNodeElement = (
   return (
     element.type === "rectangle" ||
     element.type === "ellipse" ||
-    element.type === "diamond"
+    element.type === "diamond" ||
+    element.type === "triangle"
   );
 };
 

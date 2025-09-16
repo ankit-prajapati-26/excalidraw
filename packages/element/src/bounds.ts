@@ -522,6 +522,19 @@ export const getDiamondPoints = (element: ExcalidrawElement) => {
   return [topX, topY, rightX, rightY, bottomX, bottomY, leftX, leftY];
 };
 
+export const getTrianglePoints = (element: ExcalidrawElement) => {
+  // Equilateral triangle pointing upward
+  const centerX = element.width / 2;
+  const topX = centerX;
+  const topY = 0;
+  const bottomLeftX = 0;
+  const bottomLeftY = element.height;
+  const bottomRightX = element.width;
+  const bottomRightY = element.height;
+
+  return [topX, topY, bottomRightX, bottomRightY, bottomLeftX, bottomLeftY];
+};
+
 // reference: https://eliot-jones.com/2019/12/cubic-bezier-curve-bounding-boxes
 const getBezierValueForT = (
   t: number,
